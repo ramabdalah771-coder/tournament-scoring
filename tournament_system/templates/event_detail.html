@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="event-detail-page">
+    <div class="event-detail-container">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <a href="{{ url_for('events') }}" class="back-btn">
+                <i class="fas fa-arrow-{% if language == 'ar' %}right{% else %}left{% endif %}"></i>
+                {% if language == 'ar' %}العودة للأحداث{% else %}Back to Events{% endif %}
+            </a>
+            <h1 class="page-title">
+                {% if event.id == 4 %}<span class="event-emoji-white event-emoji-in-title">⚽</span>{% else %}<i class="{{ event.icon }}"></i>{% endif %}
+                {% if language == 'ar' %}{{ event.name_ar }}{% else %}{{ event.name_en }}{% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if language == 'ar' %}{{ event.description_ar }}{% else %}{{ event.description_en }}{% endif %}
+            </p>
+        </div>
+
+        <!-- مربع التحدي -->
+        <div class="challenge-box">
+            <!-- المؤقت -->
+            <div class="timer-section" id="timerSection" style="display: none;">
+                <div class="timer">
+                    <i class="fas fa-clock"></i>
+                    <span id="timerDisplay">3</span>
+                </div>
+                <p class="timer-hint">{% if language == 'ar' %}الوقت المتبقي{% else %}Time Remaining{% endif %}</p>
+            </div>
+
+            <!-- نموذج الإجابة -->
+            <form method="POST" action="{{ url_for('event_detail', event_id=event.id) }}" class="challenge-form"
+                id="challengeForm">
+
+                <!-- الحدث 1: ترتيب SDLC -->
+                {% if event.id == 1 %}
+                <div class="sdlc-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-sort-numeric-up"></i>
+                        {% if language == 'ar' %}رتب المراحل بالترتيب الصحيح{% else %}Arrange Stages in Correct Order{%
+                        endif %}
+                    </h3>
+
+                    <div class="stages-container">
+                        {% for stage in challenge.challenge_data.shuffled_stages %}
+                        <div class="stage-card">
+                            <div class="stage-name">
+                                {% if language == 'ar' %}{{ stage.name_ar }}{% else %}{{ stage.name_en }}{% endif %}
+                            </div>
+                            <div class="stage-order">
+                                <label>{% if language == 'ar' %}المرحلة{% else %}Order{% endif %} #</label>
+                                <select name="stage_{{ stage.id }}" class="form-select" required>
+                                    <option value="">?</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- الحدث 2: فك التشفير -->
+                {% elif event.id == 2 %}
+                <div class="decryption-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-key"></i>
+                        {% if language == 'ar' %}فك تشفير الكلمات{% else %}Decrypt Words{% endif %}
+                    </h3>
+
+                    {% if participant.participant_type == 'individual' %}
+                    <p class="challenge-info">
+                        {% if language == 'ar' %}فك تشفير الكلمة الأولى. (10 نقاط){% else %}Decrypt the first word. (10
+                        pts){% endif %}
+                    </p>
+                    <div class="word-card">
+                        <div class="encrypted-word">
+                            <span class="word">{{ challenge.challenge_data.words[0].encrypted }}</span>
+                        </div>
+                        <input type="text" name="word1" class="form-input"
+                            placeholder="{% if language == 'ar' %}اكتب الكلمة{% else %}Write word{% endif %}" required>
+                    </div>
+                    {% else %}
+                    <p class="challenge-info">
+                        {% if language == 'ar' %}كل عضو يفك تشفير كلمة. (5 نقاط لكل كلمة){% else %}Each member decrypts
+                        a word. (5 pts per word){% endif %}
+                    </p>
+                    <div class="team-words">
+                        {% for i in range(1, 6) %}
+                        <div class="word-card team">
+                            <div class="member-label">{% if language == 'ar' %}العضو {{ i }}{% else %}Member {{ i }}{%
+                                endif %}</div>
+                            <div class="encrypted-word"><span class="word">{{
+                                    challenge.challenge_data.words[i-1].encrypted }}</span></div>
+                            <input type="text" name="word{{ i }}" class="form-input"
+                                placeholder="{% if language == 'ar' %}اكتب الكلمة{% else %}Write word{% endif %}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- الحدث 3: تحدي اللون الخادع -->
+                {% elif event.id == 3 %}
+                <div class="color-challenge" id="colorChallenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-palette"></i>
+                        {% if language == 'ar' %}تحدي اللون الخادع{% else %}Color Illusion Challenge{% endif %}
+                    </h3>
+                    <p class="challenge-info">
+                        {% if language == 'ar' %}اختر المربع الذي مكتوب فيه اللون المطلوب. لديك 5 ثوانٍ لكل سؤال.{% else %}Choose the square that has the required color written. You have 5 seconds per question.{% endif %}
+                    </p>
+                    {% set questions = challenge.challenge_data.questions_ind if participant.participant_type == 'individual' else challenge.challenge_data.questions_team %}
+                    {% for q in questions %}
+                    <input type="hidden" name="color_correct_{{ loop.index }}" value="{{ q.correct }}">
+                    {% endfor %}
+                    <div id="colorQuestionContainer" style="display: none;">
+                        <p class="color-question-text" id="colorQuestionText"></p>
+                        <div class="color-timer" id="colorTimer">5</div>
+                        <div class="color-boxes">
+                            <button type="button" class="color-box" id="colorLeft" data-side="left"></button>
+                            <button type="button" class="color-box" id="colorRight" data-side="right"></button>
+                        </div>
+                        <input type="hidden" name="color_ans_1" id="colorAns1" value="">
+                        {% for i in range(2, questions|length + 1) %}
+                        <input type="hidden" name="color_ans_{{ i }}" id="colorAns{{ i }}" value="">
+                        {% endfor %}
+                    </div>
+                    <div id="colorStartArea">
+                        <button type="button" class="btn btn-primary" id="colorStartBtn">
+                            {% if language == 'ar' %}ابدأ التحدي{% else %}Start Challenge{% endif %}
+                        </button>
+                    </div>
+                    <div id="colorEndArea" style="display: none;">
+                        <p class="challenge-info">{% if language == 'ar' %}انتهى التحدي. اضغط إرسال الإجابات.{% else %}Challenge over. Press Submit Answers.{% endif %}</p>
+                    </div>
+                </div>
+
+                <!-- الحدث 4: الحكم الرقمي -->
+                {% elif event.id == 4 %}
+                <div class="var-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-whistle"></i>
+                        {% if language == 'ar' %}الحكم الرقمي{% else %}Digital Judge{% endif %}
+                    </h3>
+                    <div class="scenarios">
+                        {% for scenario in challenge.challenge_data.scenarios %}
+                        <div class="scenario-card">
+                            <div class="scenario-situation">
+                                <span class="label">#{{ loop.index }}:</span>
+                                <span class="situation">{% if language == 'ar' %}{{ scenario.situation_ar }}{% else %}{{
+                                    scenario.situation_en }}{% endif %}</span>
+                            </div>
+                            <div class="decision-options">
+                                <label class="decision-option">
+                                    <input type="radio" name="decision_{{ loop.index }}" value="offside" required>
+                                    <span class="option">{% if language == 'ar' %}تسلل{% else %}Offside{% endif
+                                        %}</span>
+                                </label>
+                                <label class="decision-option">
+                                    <input type="radio" name="decision_{{ loop.index }}" value="goal">
+                                    <span class="option">{% if language == 'ar' %}هدف{% else %}Goal{% endif %}</span>
+                                </label>
+                                <label class="decision-option">
+                                    <input type="radio" name="decision_{{ loop.index }}" value="none">
+                                    <span class="option">{% if language == 'ar' %}لا شيء{% else %}Nothing{% endif
+                                        %}</span>
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- الحدث 5: المعالم السياحية - الإجابة بصيغة (مدينة : دولة) -->
+                {% elif event.id == 5 %}
+                <div class="landmark-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-landmark"></i>
+                        {% if language == 'ar' %}المعالم السياحية{% else %}Tourist Landmarks{% endif %}
+                    </h3>
+                    <p class="challenge-info">{% if language == 'ar' %}اكتب الإجابة بصيغة: مدينة : دولة (مثال: القدس : فلسطين){% else %}Answer as: city : country (e.g. Jerusalem : Palestine){% endif %}</p>
+                    <div class="landmarks">
+                        {% for landmark in challenge.challenge_data.landmarks %}
+                        <div class="landmark-card">
+                            <div class="landmark-name">{{ landmark.name }}</div>
+                            <div class="landmark-input">
+                                <input type="text" name="landmark_{{ loop.index }}" class="form-input"
+                                    placeholder="{% if language == 'ar' %}مدينة : دولة{% else %}city : country{% endif %}"
+                                    required>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- الحدث 6: بناء الكود الجماعي -->
+                {% elif event.id == 6 %}
+                <div class="code-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-code"></i>
+                        {% if language == 'ar' %}بناء الكود الجماعي (50 نقطة){% else %}Team Code Building (50 pts){%
+                        endif %}
+                    </h3>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        {% if language == 'ar' %}{{ challenge.challenge_data.description_ar }}{% else %}{{
+                        challenge.challenge_data.description_en }}{% endif %}
+                    </div>
+                    <div class="code-inputs">
+                        {% for i in range(1, 6) %}
+                        <div class="code-line">
+                            <span class="line-number">{{ i }}</span>
+                            <span class="member-tag">{% if language == 'ar' %}العضو {{ i }}{% else %}Member {{ i }}{%
+                                endif %}</span>
+                            <input type="text" name="code_line_{{ i }}" class="form-input code"
+                                placeholder="{% if language == 'ar' %}اكتب السطر المطلوب{% else %}Write required line{% endif %}"
+                                required>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- الحدث 7: تحدي السعرات - كل عضو يختار وجبة واحدة (5 أعضاء = 5 وجبات) -->
+                {% elif event.id == 7 %}
+                <div class="calorie-challenge">
+                    <h3 class="challenge-title">
+                        <i class="fas fa-apple-alt"></i>
+                        {% if language == 'ar' %}تحدي السعرات (35 نقطة){% else %}Calorie Challenge (35 pts){% endif %}
+                    </h3>
+                    <p class="challenge-info">
+                        {% if language == 'ar' %}كل عضو يختار وجبة واحدة. المجموع لا يتجاوز 1800 سعرة.{% else %}Each member chooses one meal. Total must not exceed 1800 calories.{% endif %}
+                    </p>
+                    <div class="calories-target">
+                        <span class="target-value">{% if language == 'ar' %}الحد الأقصى: 1800 سعرة{% else %}Limit: 1800 cal{% endif %}</span>
+                    </div>
+                    {% for member_num in range(1, 6) %}
+                    <div class="member-meals-section">
+                        <h4 class="member-meals-title">{% if language == 'ar' %}العضو {{ member_num }} يختار وجبة{% else %}Member {{ member_num }} chooses a meal{% endif %}</h4>
+                        <div class="meals-grid">
+                            {% for meal in challenge.challenge_data.meals %}
+                            <label class="meal-card">
+                                <input type="radio" name="meal_{{ member_num }}" value="{{ meal.calories }}" required>
+                                <span class="meal-emoji">{{ meal.emoji }}</span>
+                                <span class="meal-name">{{ meal.name }}</span>
+                                <span class="meal-calories">{{ meal.calories }} cal</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="calories-total">
+                        {% if language == 'ar' %}المجموع الحالي: {% else %}Current Total: {% endif %}
+                        <span id="totalCalories" class="total-value">0</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- أزرار الإرسال -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-check"></i>
+                        {% if language == 'ar' %}إرسال الإجابات{% else %}Submit Answers{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // تأكيد قبل الإرسال (استخدام معرف النموذج الصحيح challengeForm)
+        const challengeForm = document.getElementById('challengeForm');
+        if (challengeForm) {
+            challengeForm.addEventListener('submit', function (e) {
+                // للحدث 3 (اللون الخادع) فقط: منع الإرسال قبل إكمال جميع الأسئلة
+                const colorEndArea = document.getElementById('colorEndArea');
+                const colorChallenge = document.getElementById('colorChallenge');
+                if (colorChallenge && colorEndArea) {
+                    var colorDone = colorEndArea.style.display !== 'none';
+                    var colorStartArea = document.getElementById('colorStartArea');
+                    var colorStarted = colorStartArea && colorStartArea.style.display === 'none';
+                    if (colorStarted && !colorDone) {
+                        e.preventDefault();
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: "{% if language == 'ar' %}لم ينتهِ التحدي{% else %}Challenge not finished{% endif %}",
+                                text: "{% if language == 'ar' %}يجب إكمال جميع الأسئلة أولاً.{% else %}Complete all questions first.{% endif %}"
+                            });
+                        }
+                        return;
+                    }
+                }
+                e.preventDefault();
+                Swal.fire({
+                    title: "{% if language == 'ar' %}تأكيد الإرسال؟{% else %}Confirm Submission?{% endif %}",
+                    text: "{% if language == 'ar' %}هل أنت متأكد من رغبتك في تسليم الإجابات الآن؟{% else %}Are you sure you want to submit your answers now?{% endif %}",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonColor: "var(--accent-color)",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "{% if language == 'ar' %}نعم، سلم الآن{% else %}Yes, submit now{% endif %}",
+                    cancelButtonText: "{% if language == 'ar' %}إلغاء{% else %}Cancel{% endif %}",
+                    background: "var(--card-bg)",
+                    color: "var(--text-color)"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        challengeForm.submit();
+                    }
+                });
+            });
+        }
+
+        // تحدي اللون الخادع: مؤقت 5 ثوانٍ وانتقال تلقائي
+        const colorStartBtn = document.getElementById('colorStartBtn');
+        const colorContainer = document.getElementById('colorQuestionContainer');
+        const colorStartArea = document.getElementById('colorStartArea');
+        const colorEndArea = document.getElementById('colorEndArea');
+        const colorQuestionText = document.getElementById('colorQuestionText');
+        const colorTimer = document.getElementById('colorTimer');
+        const colorLeft = document.getElementById('colorLeft');
+        const colorRight = document.getElementById('colorRight');
+        const langAr = {{ 'true' if language == 'ar' else 'false' }};
+        {% if event.id == 3 %}
+        const questionsData = {{ (challenge.challenge_data.questions_ind if participant.participant_type == 'individual' else challenge.challenge_data.questions_team) | tojson }};
+        {% else %}
+        const questionsData = [];
+        {% endif %}
+
+        if (colorStartBtn && questionsData && questionsData.length > 0) {
+            let currentQ = 0;
+            let timerId = null;
+            colorStartBtn.addEventListener('click', function () {
+                colorStartArea.style.display = 'none';
+                colorContainer.style.display = 'block';
+                showColorQuestion(0);
+            });
+            function showColorQuestion(idx) {
+                if (idx >= questionsData.length) {
+                    colorContainer.style.display = 'none';
+                    colorEndArea.style.display = 'block';
+                    return;
+                }
+                currentQ = idx;
+                const q = questionsData[idx];
+                const asked = langAr ? q.asked_color_ar : q.asked_color_en;
+                colorQuestionText.textContent = (langAr ? 'اختر المربع الذي مكتوب فيه اللون: ' : 'Choose the square that has this color written: ') + asked;
+                colorLeft.style.backgroundColor = q.left_bg;
+                colorLeft.style.color = (q.left_bg === '#f1c40f' || q.left_bg === '#27ae60') ? '#333' : '#fff';
+                colorLeft.textContent = q.left_text;
+                colorRight.style.backgroundColor = q.right_bg;
+                colorRight.style.color = (q.right_bg === '#f1c40f' || q.right_bg === '#27ae60') ? '#333' : '#fff';
+                colorRight.textContent = q.right_text;
+                const ansInput = document.querySelector('input[name="color_ans_' + (idx + 1) + '"]');
+                if (ansInput) ansInput.value = '';
+                let sec = 5;
+                colorTimer.textContent = sec;
+                if (timerId) clearInterval(timerId);
+                timerId = setInterval(function () {
+                    sec--;
+                    colorTimer.textContent = sec;
+                    if (sec <= 0) {
+                        clearInterval(timerId);
+                        if (ansInput && !ansInput.value) ansInput.value = '';
+                        setTimeout(function () { showColorQuestion(idx + 1); }, 300);
+                    }
+                }, 1000);
+            }
+            function chooseColor(side) {
+                const ansInput = document.querySelector('input[name="color_ans_' + (currentQ + 1) + '"]');
+                if (ansInput && !ansInput.value) {
+                    ansInput.value = side;
+                    if (timerId) clearInterval(timerId);
+                    setTimeout(function () { showColorQuestion(currentQ + 1); }, 300);
+                }
+            }
+            if (colorLeft) colorLeft.addEventListener('click', function () { chooseColor('left'); });
+            if (colorRight) colorRight.addEventListener('click', function () { chooseColor('right'); });
+        }
+
+        // مجموع السعرات (حدث 7)
+        const mealInputs = document.querySelectorAll('input[name^="meal_"]');
+        const totalCaloriesEl = document.getElementById('totalCalories');
+
+        if (mealInputs.length > 0 && totalCaloriesEl) {
+            mealInputs.forEach(input => {
+                input.addEventListener('change', updateTotal);
+            });
+            function updateTotal() {
+                let total = 0;
+                for (let i = 1; i <= 5; i++) {
+                    const selected = document.querySelector('input[name="meal_' + i + '"]:checked');
+                    if (selected) total += parseInt(selected.value, 10);
+                }
+                totalCaloriesEl.textContent = total;
+                totalCaloriesEl.style.color = total > 1800 ? '#e74c3c' : (total > 0 ? '#27ae60' : '');
+            }
+            updateTotal();
+        }
+    });
+</script>
+<style>
+    .color-challenge .color-timer { font-size: 2rem; font-weight: bold; text-align: center; margin: 1rem 0; }
+    .color-challenge .color-boxes { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+    .color-box { width: 140px; height: 100px; border: 3px solid #333; border-radius: var(--radius-md); cursor: pointer; font-weight: bold; }
+    .member-meals-section { margin-bottom: 1.5rem; }
+    .member-meals-title { margin-bottom: 0.5rem; font-size: 1rem; }
+    .code-line { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .line-number { color: var(--text-secondary); width: 20px; }
+    .member-tag { font-size: 0.8rem; background: var(--border-color); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .form-input.code { font-family: 'Courier New', monospace; }
+</style>
+{% endblock %}

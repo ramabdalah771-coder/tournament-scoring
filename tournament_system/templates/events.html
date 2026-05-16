@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="events-page">
+    <div class="events-container">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-gamepad"></i>
+                {% if language == 'ar' %}الأحداث والتحديات{% else %}Events & Challenges{% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if language == 'ar' %}
+                    اختر حدثاً وخض التحدي للفوز بالنقاط
+                {% else %}
+                    Choose an event and take the challenge to win points
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- معلومات المشارك -->
+        <div class="participant-info">
+            <div class="participant-card">
+                <div class="participant-avatar">
+                    <i class="fas {% if participant.participant_type == 'individual' %}fa-user{% else %}fa-users{% endif %}"></i>
+                </div>
+                <div class="participant-details">
+                    <h3>{{ participant.name }}</h3>
+                    <span class="participant-type">
+                        {% if participant.participant_type == 'individual' %}
+                            <i class="fas fa-user"></i> {% if language == 'ar' %}فرد{% else %}Individual{% endif %}
+                        {% else %}
+                            <i class="fas fa-users"></i> {% if language == 'ar' %}فريق{% else %}Team{% endif %}
+                        {% endif %}
+                    </span>
+                    {% if participant.participant_type == 'team' %}
+                    <span class="team-name">
+                        <i class="fas fa-flag"></i> {{ participant.team_name }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="participant-score">
+                    <div class="score-display">
+                        <span class="score-value">{{ participant_score.total }}</span>
+                        <span class="score-label">{% if language == 'ar' %}نقاط{% else %}Points{% endif %}</span>
+                    </div>
+                    <div class="events-progress">
+                        <div class="progress-info">
+                            <span>{% if language == 'ar' %}الأحداث المكتملة{% else %}Events Completed{% endif %}</span>
+                            <span>{{ participant_score.events_completed }}/5</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (participant_score.events_completed / 5 * 100) }}%"></div>
+                        </div>
+                    </div>
+                    {% if participant_score.eligible %}
+                    <div class="eligible-badge">
+                        <i class="fas fa-check-circle"></i>
+                        {% if language == 'ar' %}مؤهل للفوز{% else %}Eligible to Win{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="not-eligible-badge">
+                        <i class="fas fa-clock"></i>
+                        {% if language == 'ar' %}أكمل 5 أحداث{% else %}Complete 5 Events{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- رسائل التحذير -->
+        {% if not participant_score.eligible %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            {% if language == 'ar' %}
+                يجب إكمال 5 أحداث على الأقل للمشاركة في الترتيب والفوز: {{ participant_score.events_completed }}/5
+            {% else %}
+                You must complete at least 5 events to participate in ranking and win: {{ participant_score.events_completed }}/5
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- شبكة الأحداث -->
+        <div class="events-grid-page">
+            {% for item in events %}
+            <div class="event-card-page {% if item.completed %}completed{% endif %}">
+                <div class="event-header">
+                    <div class="event-icon-large">
+                        {% if item.event.id == 4 %}
+                        <span class="event-emoji-white" aria-hidden="true">⚽</span>
+                        {% else %}
+                        <i class="{{ item.event.icon }}"></i>
+                        {% endif %}
+                    </div>
+                    <div class="event-status">
+                        {% if item.completed %}
+                        <span class="status-badge completed">
+                            <i class="fas fa-check"></i> {% if language == 'ar' %}مكتمل{% else %}Completed{% endif %}
+                        </span>
+                        {% else %}
+                        <span class="status-badge pending">
+                            <i class="fas fa-clock"></i> {% if language == 'ar' %}معلق{% else %}Pending{% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="event-body">
+                    <h3 class="event-title">
+                        {% if language == 'ar' %}{{ item.event.name_ar }}{% else %}{{ item.event.name_en }}{% endif %}
+                    </h3>
+                    <p class="event-description">
+                        {% if language == 'ar' %}{{ item.event.description_ar }}{% else %}{{ item.event.description_en }}{% endif %}
+                    </p>
+
+                    <div class="event-meta">
+                        <span class="event-category">
+                            {% if item.event.category == 'individual' %}
+                                <i class="fas fa-user"></i> {% if language == 'ar' %}فردي{% else %}Individual{% endif %}
+                            {% elif item.event.category == 'team' %}
+                                <i class="fas fa-users"></i> {% if language == 'ar' %}فريق{% else %}Team{% endif %}
+                            {% else %}
+                                <i class="fas fa-user"></i> <i class="fas fa-users"></i> {% if language == 'ar' %}كلاهما{% else %}Both{% endif %}
+                            {% endif %}
+                        </span>
+                        <span class="event-points">
+                            <i class="fas fa-star"></i> {{ item.event.max_score }} {% if language == 'ar' %}نقطة{% else %}pts{% endif %}
+                        </span>
+                    </div>
+
+                    {% if item.completed %}
+                    <div class="event-score">
+                        <span class="score-label">{% if language == 'ar' %}النقاط المكتسبة{% else %}Points Earned{% endif %}:</span>
+                        <span class="score-value">{{ item.score }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="event-footer">
+                    {% if item.completed %}
+                    <span class="btn btn-outline btn-disabled">
+                        <i class="fas fa-check-circle"></i> {% if language == 'ar' %}تم إنهاء الحدث{% else %}Event completed{% endif %}
+                    </span>
+                    {% else %}
+                    <a href="{{ url_for('event_detail', event_id=item.event.id) }}" class="btn btn-primary">
+                        <i class="fas fa-play"></i> {% if language == 'ar' %}ابدأ{% else %}Start{% endif %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// وظيفة الأكورديون
+document.querySelectorAll('.rule-header').forEach(header => {
+    header.addEventListener('click', function() {
+        const item = this.parentElement;
+        const content = this.nextElementSibling;
+
+        // تبديل الحالي
+        item.classList.toggle('active');
+
+        // أغلق الآخرين
+        document.querySelectorAll('.rule-item').forEach(other => {
+            if (other !== item) {
+                other.classList.remove('active');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

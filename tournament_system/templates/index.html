@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+<!-- قسم.hero (الرئيسي) -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+        <div class="hero-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+    </div>
+
+    <div class="hero-content">
+        <div class="hero-badge">
+            <i class="fas fa-crown"></i>
+            {% if language == 'ar' %}
+            نظام مخصص لطلاب الكلية
+            {% else %}
+            A system dedicated to college students
+            {% endif %}
+        </div>
+
+        <h1 class="hero-title">
+            {% if language == 'ar' %}
+            نظام تسجيل النقاط<br>
+            <span class="highlight">للبطولة</span>
+            {% else %}
+            Tournament Scoring<br>
+            <span class="highlight">System</span>
+            {% endif %}
+        </h1>
+
+        <p class="hero-description">
+            {% if language == 'ar' %}
+            اكتشف تحديات جديدة وتنافس مع الأفضل!<br>
+            سجّل الآن وابدأ رحلتك نحو الفوز
+            {% else %}
+            Discover new challenges and compete with the best!<br>
+            Register now and start your journey to victory
+            {% endif %}
+        </p>
+
+
+        <!-- إحصائيات النظام -->
+        <div class="hero-stats">
+            <div class="stat-card">
+                <i class="fas fa-user-friends"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.individuals }}/20</span>
+                    <span class="stat-label">{% if language == 'ar' %}المتأهلون أفراد{% else %}Individual Qualifiers{%
+                        endif %}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.teams }}/4</span>
+                    <span class="stat-label">{% if language == 'ar' %}الفرق المتأهلة{% else %}Team Qualifiers{% endif
+                        %}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calendar-check"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.events }}7</span>
+                    <span class="stat-label">{% if language == 'ar' %}الفعاليات الحالية{% else %}Current Events{% endif
+                        %}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scroll-indicator">
+        <div class="mouse">
+            <div class="wheel"></div>
+        </div>
+        <span>{% if language == 'ar' %}مرر للأسفل{% else %}Scroll Down{% endif %}</span>
+    </div>
+</section>
+
+<!-- قسم الأحداث -->
+<section class="events-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-gamepad"></i>
+                {% if language == 'ar' %}الأحداث المتاحة{% else %}Available Events{% endif %}
+            </h2>
+            <p class="section-subtitle">
+                {% if language == 'ar' %}
+                7 تحديات متنوعة تنتظرك
+                {% else %}
+                7 diverse challenges await you
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="events-grid">
+            <!-- الحدث 1: ترتيب مراحل SDLC -->
+            <div class="event-card academic">
+                <div class="event-icon"><i class="fas fa-code-branch"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}ترتيب مراحل SDLC{% else %}SDLC Stages Order{% endif %}</h3>
+                    <p>{% if language == 'ar' %}رتب مراحل دورة حياة تطوير البرمجيات (أفراد: 25، فرق: 20){% else %}Arrange SDLC stages (Ind: 25, Team: 20 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-user"></i> <i class="fas fa-users"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">25/20</span><span class="point-label">{% if language == 'ar' %}نقاط{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 2: فك التشفير العكسي -->
+            <div class="event-card tech">
+                <div class="event-icon"><i class="fas fa-key"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}فك التشفير العكسي{% else %}Reverse Decryption{% endif %}</h3>
+                    <p>{% if language == 'ar' %}فك تشفير الكلمات (أفراد: 10، فرق: 25){% else %}Decrypt words (Ind: 10, Team: 25 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-user"></i> <i class="fas fa-users"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">10/25</span><span class="point-label">{% if language == 'ar' %}نقاط{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 3: تحدي اللون الخادع -->
+            <div class="event-card mental">
+                <div class="event-icon"><i class="fas fa-palette"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}تحدي اللون الخادع{% else %}Color Illusion Challenge{% endif %}</h3>
+                    <p>{% if language == 'ar' %}اختر المربع المكتوب فيه اللون خلال 5 ثوانٍ (أفراد: 50، فرق: 60){% else %}Choose the square with the color written (Ind: 50, Team: 60 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-user"></i> <i class="fas fa-users"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">50/60</span><span class="point-label">{% if language == 'ar' %}نقاط{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 4: الحكم الرقمي -->
+            <div class="event-card sports">
+                <div class="event-icon"><span class="event-emoji-white">⚽</span></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}الحكم الرقمي{% else %}Digital Judge{% endif %}</h3>
+                    <p>{% if language == 'ar' %}اتخذ القرارات الصحيحة في سيناريوهات رياضية (25 نقطة){% else %}Make correct decisions in sports scenarios (25 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-user"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">25</span><span class="point-label">{% if language == 'ar' %}نقطة{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 5: المعالم السياحية -->
+            <div class="event-card tourism">
+                <div class="event-icon"><i class="fas fa-landmark"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}المعالم السياحية{% else %}Tourist Landmarks{% endif %}</h3>
+                    <p>{% if language == 'ar' %}اربط المعلم بمدينته ودولته (مثال: القدس : فلسطين) (25 نقطة){% else %}Match landmark with city : country (25 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-user"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">25</span><span class="point-label">{% if language == 'ar' %}نقطة{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 6: بناء الكود الجماعي -->
+            <div class="event-card code">
+                <div class="event-icon"><i class="fas fa-code"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}بناء الكود الجماعي{% else %}Team Code Building{% endif %}</h3>
+                    <p>{% if language == 'ar' %}تعاون لكتابة الكود (50 نقطة){% else %}Collaborate to write code (50 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-users"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">50</span><span class="point-label">{% if language == 'ar' %}نقطة{% else %}pts{% endif %}</span></div>
+            </div>
+            <!-- الحدث 7: تحدي السعرات الحرارية -->
+            <div class="event-card health">
+                <div class="event-icon"><i class="fas fa-apple-alt"></i></div>
+                <div class="event-info">
+                    <h3>{% if language == 'ar' %}تحدي السعرات الحرارية{% else %}Calorie Challenge{% endif %}</h3>
+                    <p>{% if language == 'ar' %}كل عضو يختار وجبة، المجموع لا يتجاوز 1800 سعرة (35 نقطة){% else %}Each member one meal, total ≤1800 cal (35 pts){% endif %}</p>
+                    <span class="event-type"><i class="fas fa-users"></i></span>
+                </div>
+                <div class="event-points"><span class="point-value">35</span><span class="point-label">{% if language == 'ar' %}نقطة{% else %}pts{% endif %}</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- قسم القواعد -->
+<section class="rules-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-gavel"></i>
+                {% if language == 'ar' %}قواعد المسابقة{% else %}Competition Rules{% endif %}
+            </h2>
+        </div>
+
+        <div class="rules-grid">
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>{% if language == 'ar' %}التسجيل{% else %}Registration{% endif %}</h3>
+                <ul>
+                    <li>{% if language == 'ar' %}الحد الأقصى: 20 فرد{% else %}Maximum: 20 individuals{% endif %}</li>
+                    <li>{% if language == 'ar' %}الحد الأقصى: 4 فرق{% else %}Maximum: 4 teams{% endif %}</li>
+                    <li>{% if language == 'ar' %}كل فريق 5 أعضاء{% else %}Each team has 5 members{% endif %}</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3>{% if language == 'ar' %}الشروط{% else %}Conditions{% endif %}</h3>
+                <ul>
+                    <li>{% if language == 'ar' %}إكمال 5 أحداث للمشاركة{% else %}Complete 5 events to participate{%
+                        endif %}</li>
+                    <li>{% if language == 'ar' %}النقاط تحدد الترتيب{% else %}Points determine ranking{% endif %}</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <div class="rule-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>{% if language == 'ar' %}الأحداث{% else %}Events{% endif %}</h3>
+                <ul>
+                    <li>{% if language == 'ar' %}3 أحداث مشتركة{% else %}3 shared events{% endif %}</li>
+                    <li>{% if language == 'ar' %}2 أحداث للأفراد{% else %}2 individual events{% endif %}</li>
+                    <li>{% if language == 'ar' %}2 أحداث للفرق{% else %}2 team events{% endif %}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- قسم المتصدرين -->
+<section class="preview-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-medal"></i>
+                {% if language == 'ar' %}المتصدرون{% else %}Leaderboard{% endif %}
+            </h2>
+            <p class="section-subtitle">
+                {% if language == 'ar' %}
+                أفضل المشاركين في المنافسة
+                {% else %}
+                Top participants in the competition
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="preview-buttons">
+            <a href="{{ url_for('leaderboard') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-chart-line"></i>
+                {% if language == 'ar' %}شاهد الترتيب الكامل{% else %}View Full Ranking{% endif %}
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

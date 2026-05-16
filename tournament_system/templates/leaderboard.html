@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="leaderboard-page">
+    <div class="leaderboard-container">
+        <div class="page-header fade-in-down">
+            <div class="header-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h1 class="page-title">
+                {% if language == 'ar' %}المتصدرون{% else %}Leaderboard{% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if language == 'ar' %}أفضل المشاركين في البطولة - المؤهلون فقط{% else %}Top participants - Only eligible{% endif %}
+            </p>
+        </div>
+
+        <div class="alert alert-info fade-in-up">
+            <i class="fas fa-info-circle"></i>
+            {% if language == 'ar' %}للمشاركة في الترتيب، يجب إكمال 5 أحداث{% else %}Complete 5 events to participate{% endif %}
+        </div>
+
+        <div class="top-section">
+            <h2 class="section-title"><i class="fas fa-user"></i> {% if language == 'ar' %}أفضل 3 أفراد{% else %}Top 3 Individuals{% endif %}</h2>
+            {% if top_individuals %}
+            <div class="podium">
+                {% if top_individuals|length >= 2 %}
+                <div class="podium-item second">
+                    <div class="medal"><i class="fas fa-medal"></i></div>
+                    <div class="rank">2</div>
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <div class="name">{{ top_individuals[1].name }}</div>
+                    <div class="score">{{ top_individuals[1].score }}</div>
+                </div>
+                {% endif %}
+                {% if top_individuals|length >= 1 %}
+                <div class="podium-item first">
+                    <div class="crown"><i class="fas fa-crown"></i></div>
+                    <div class="rank gold">1</div>
+                    <div class="avatar gold"><i class="fas fa-user"></i></div>
+                    <div class="name">{{ top_individuals[0].name }}</div>
+                    <div class="score">{{ top_individuals[0].score }}</div>
+                </div>
+                {% endif %}
+                {% if top_individuals|length >= 3 %}
+                <div class="podium-item third">
+                    <div class="medal"><i class="fas fa-medal"></i></div>
+                    <div class="rank">3</div>
+                    <div class="avatar bronze"><i class="fas fa-user"></i></div>
+                    <div class="name">{{ top_individuals[2].name }}</div>
+                    <div class="score">{{ top_individuals[2].score }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state"><p>{% if language == 'ar' %}لا يوجد{% else %}No data{% endif %}</p></div>
+            {% endif %}
+        </div>
+
+        <div class="top-section">
+            <h2 class="section-title"><i class="fas fa-users"></i> {% if language == 'ar' %}أفضل 3 فرق{% else %}Top 3 Teams{% endif %}</h2>
+            {% if top_teams %}
+            <div class="podium">
+                {% if top_teams|length >= 2 %}
+                <div class="podium-item second">
+                    <div class="medal"><i class="fas fa-medal"></i></div>
+                    <div class="rank">2</div>
+                    <div class="avatar"><i class="fas fa-users"></i></div>
+                    <div class="name">{{ top_teams[1].name }}</div>
+                    <div class="score">{{ top_teams[1].score }}</div>
+                </div>
+                {% endif %}
+                {% if top_teams|length >= 1 %}
+                <div class="podium-item first">
+                    <div class="crown"><i class="fas fa-crown"></i></div>
+                    <div class="rank gold">1</div>
+                    <div class="avatar gold"><i class="fas fa-users"></i></div>
+                    <div class="name">{{ top_teams[0].name }}</div>
+                    <div class="score">{{ top_teams[0].score }}</div>
+                </div>
+                {% endif %}
+                {% if top_teams|length >= 3 %}
+                <div class="podium-item third">
+                    <div class="medal"><i class="fas fa-medal"></i></div>
+                    <div class="rank">3</div>
+                    <div class="avatar bronze"><i class="fas fa-users"></i></div>
+                    <div class="name">{{ top_teams[2].name }}</div>
+                    <div class="score">{{ top_teams[2].score }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state"><p>{% if language == 'ar' %}لا يوجد{% else %}No data{% endif %}</p></div>
+            {% endif %}
+        </div>
+
+        <div class="tables-grid">
+            <div class="table-section">
+                <h3>{% if language == 'ar' %}جميع الأفراد{% else %}All Individuals{% endif %}</h3>
+                {% if all_individuals %}
+                <table>
+                    <tr><th>#</th><th>{% if language == 'ar' %}الاسم{% else %}Name{% endif %}</th><th>{% if language == 'ar' %}النقاط{% else %}Points{% endif %}</th><th>{% if language == 'ar' %}الأحداث{% else %}Events{% endif %}</th></tr>
+                    {% for p in all_individuals %}<tr><td>{{ loop.index }}</td><td>{{ p.name }}</td><td>{{ p.score }}</td><td>{{ p.events_completed }}/5</td></tr>{% endfor %}
+                </table>
+                {% else %}<p>{% if language == 'ar' %}لا يوجد{% else %}No{% endif %}</p>{% endif %}
+            </div>
+            <div class="table-section">
+                <h3>{% if language == 'ar' %}جميع الفرق{% else %}All Teams{% endif %}</h3>
+                {% if all_teams %}
+                <table>
+                    <tr><th>#</th><th>{% if language == 'ar' %}الفريق{% else %}Team{% endif %}</th><th>{% if language == 'ar' %}النقاط{% else %}Points{% endif %}</th><th>{% if language == 'ar' %}الأحداث{% else %}Events{% endif %}</th></tr>
+                    {% for t in all_teams %}<tr><td>{{ loop.index }}</td><td>{{ t.name }}</td><td>{{ t.score }}</td><td>{{ t.events_completed }}/5</td></tr>{% endfor %}
+                </table>
+                {% else %}<p>{% if language == 'ar' %}لا يوجد{% else %}No{% endif %}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.leaderboard-page { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.page-header { text-align: center; margin-bottom: 2rem; }
+.header-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; }
+.page-title { font-size: 2.5rem; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 1rem; margin: 2rem 0; }
+.podium-item { background: var(--bg-primary); padding: 1.5rem; border-radius: 1rem; text-align: center; min-width: 150px; border: 3px solid var(--border-color); }
+.podium-item.first { border-color: #ffd700; transform: scale(1.1); }
+.podium-item.second { border-color: #c0c0c0; }
+.podium-item.third { border-color: #cd7f32; }
+.crown { color: #ffd700; font-size: 1.5rem; margin-bottom: 0.5rem; }
+.rank { font-size: 1.5rem; font-weight: bold; }
+.rank.gold { color: #ffd700; }
+.avatar { width: 50px; height: 50px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0.5rem auto; color: white; }
+.avatar.gold { background: linear-gradient(135deg, #ffd700, #ffed4a); }
+.avatar.bronze { background: linear-gradient(135deg, #cd7f32, #daa06d); }
+.name { font-weight: 600; margin: 0.5rem 0; }
+.score { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); }
+.tables-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+.table-section { background: var(--bg-primary); padding: 1.5rem; border-radius: 1rem; }
+.table-section h3 { margin-bottom: 1rem; color: var(--text-primary); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.75rem; text-align: right; border-bottom: 1px solid var(--border-color); }
+.empty-state { text-align: center; padding: 2rem; background: var(--bg-secondary); border-radius: 1rem; }
+.fade-in-down { animation: fadeInDown 0.5s ease; }
+.fade-in-up { animation: fadeInUp 0.5s ease; }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}

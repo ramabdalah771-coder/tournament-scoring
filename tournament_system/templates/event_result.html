@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result-page">
+    <div class="result-container">
+        <!-- نتيجة الحدث -->
+        <div class="result-card">
+            <div class="result-header">
+                <div class="event-icon-result">
+                    <i class="{{ event.icon }}"></i>
+                </div>
+                <h1 class="result-title">
+                    {% if language == 'ar' %}{{ event.name_ar }}{% else %}{{ event.name_en }}{% endif %}
+                </h1>
+            </div>
+
+            <div class="result-body">
+                <!-- النتيجة (display_max = 10 لحدث فك التشفير للأفراد، وإلا أقصى نقاط الحدث) -->
+                {% set max_display = display_max | default(event.max_score) %}
+                <div class="score-result">
+                    <div class="score-circle {% if score >= max_display / 2 %}excellent{% elif score > 0 %}good{% else %}low{% endif %}">
+                        <span class="score-number">{{ score }}</span>
+                        <span class="score-max">/ {{ max_display }}</span>
+                    </div>
+
+                    <div class="score-message">
+                        {% if score >= max_display %}
+                            <i class="fas fa-trophy"></i>
+                            {% if language == 'ar' %}ممتاز! نتيجة كاملة!{% else %}Excellent! Perfect score!{% endif %}
+                        {% elif score >= max_display / 2 %}
+                            <i class="fas fa-star"></i>
+                            {% if language == 'ar' %}أداء جيد!{% else %}Good performance!{% endif %}
+                        {% elif score > 0 %}
+                            <i class="fas fa-thumbs-up"></i>
+                            {% if language == 'ar' %}استمر!{% else %}Keep going!{% endif %}
+                        {% else %}
+                            <i class="fas fa-sad-tear"></i>
+                            {% if language == 'ar' %}حاول في حدث آخر!{% else %}Try another event!{% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- مجموع النقاط -->
+                <div class="total-score">
+                    <div class="total-info">
+                        <span class="total-label">{% if language == 'ar' %}مجموع نقاطك{% else %}Your Total Points{% endif %}:</span>
+                        <span class="total-value">{{ total_score.total }}</span>
+                    </div>
+
+                    <div class="events-completed">
+                        <span class="completed-label">{% if language == 'ar' %}الأحداث المكتملة{% else %}Events Completed{% endif %}:</span>
+                        <span class="completed-value">{{ total_score.events_completed }}/5</span>
+
+                        <div class="progress-bar-small">
+                            <div class="progress-fill" style="width: {{ (total_score.events_completed / 5 * 100) }}%"></div>
+                        </div>
+                    </div>
+
+                    {% if total_score.eligible %}
+                    <div class="eligible-notice">
+                        <i class="fas fa-check-circle"></i>
+                        {% if language == 'ar' %}أنت الآن مؤهل للفوز!{% else %}You are now eligible to win!{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="not-eligible-notice">
+                        <i class="fas fa-clock"></i>
+                        {% if language == 'ar' %}
+                            يجب إكمال {{ 5 - total_score.events_completed }} أحداث أخرى للمشاركة
+                        {% else %}
+                            Complete {{ 5 - total_score.events_completed }} more events to participate
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- أزرار التنقل -->
+            <div class="result-actions">
+                <a href="{{ url_for('events') }}" class="btn btn-primary">
+                    <i class="fas fa-gamepad"></i>
+                    {% if language == 'ar' %}العودة للأحداث{% else %}Back to Events{% endif %}
+                </a>
+
+                <a href="{{ url_for('leaderboard') }}" class="btn btn-outline">
+                    <i class="fas fa-medal"></i>
+                    {% if language == 'ar' %}شاهد الترتيب{% else %}View Ranking{% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- تشجيع -->
+        <div class="encouragement">
+            <div class="encouragement-content">
+                {% if total_score.events_completed == 5 and not total_score.eligible %}
+                    <i class="fas fa-crown"></i>
+                    <h3>{% if language == 'ar' %}تهانينا!{% else %}Congratulations!{% endif %}</h3>
+                    <p>{% if language == 'ar' %}
+                        لقد أكملت 5 أحداث! أنت الآن مؤهل للفوز في البطولة!
+                    {% else %}
+                        You have completed 5 events! You are now eligible to win the tournament!
+                    {% endif %}</p>
+                {% elif total_score.events_completed < 5 %}
+                    <i class="fas fa-rocket"></i>
+                    <h3>{% if language == 'ar' %}أنت في الطريق!{% else %}You are on your way!{% endif %}</h3>
+                    <p>{% if language == 'ar' %}
+                        أكمل {{ 5 - total_score.events_completed }} أحداث أخرى للفوز!
+                    {% else %}
+                        Complete {{ 5 - total_score.events_completed }} more events to win!
+                    {% endif %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="{{ language }}" dir="{{ 'rtl' if language == 'ar' else 'ltr' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if language == 'ar' %}نظام تسجيل النقاط للبطولة{% else %}Tournament Scoring System{% endif %}</title>
+
+    <!-- خطوط Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- أيقونات Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- ملف التنسيقات الرئيسي -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="{{ 'dark-mode' if theme == 'dark' else 'light-mode' }}">
+
+    <!-- خلفية متحركة لكل الصفحات -->
+    <div class="page-background">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <i class="fas fa-trophy"></i>
+                <span>{% if language == 'ar' %}نظام تسجيل النقاط للبطولة{% else %}Tournament Scoring System{% endif
+                    %}</span>
+            </a>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('index') }}" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        {% if language == 'ar' %}الرئيسية{% else %}Home{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('register') }}" class="nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        {% if language == 'ar' %}التسجيل{% else %}Register{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('events') }}" class="nav-link">
+                        <i class="fas fa-gamepad"></i>
+                        {% if language == 'ar' %}الأحداث{% else %}Events{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('leaderboard') }}" class="nav-link">
+                        <i class="fas fa-medal"></i>
+                        {% if language == 'ar' %}المتصدرون{% else %}Leaderboard{% endif %}
+                    </a>
+                </li>
+                {% if session.participant_id %}
+                <li class="nav-item">
+                    <a href="{{ url_for('logout') }}" class="nav-link exit-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        {% if language == 'ar' %}خروج{% else %}Exit{% endif %}
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="nav-controls">
+                <!-- زر تبديل اللغة -->
+                <a href="{{ url_for('set_language', lang='ar' if language == 'en' else 'en') }}"
+                    class="control-btn language-btn"
+                    title="{% if language == 'ar' %}English{% else %}العربية{% endif %}">
+                    <i class="fas fa-globe"></i>
+                    <span>{{ 'EN' if language == 'ar' else 'عربي' }}</span>
+                </a>
+
+                <!-- زر تبديل السمة -->
+                <a href="{{ url_for('set_theme', theme='dark' if theme == 'light' else 'light') }}"
+                    class="control-btn theme-btn"
+                    title="{% if language == 'ar' %}الوضع الليلي{% else %}Dark Mode{% endif %}">
+                    <i class="{{ 'fas fa-moon' if theme == 'light' else 'fas fa-sun' }}"></i>
+                </a>
+            </div>
+
+            <!-- زر القائمة للموبايل -->
+            <div class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- أزرار لذوي الإعاقة: تكبير/تصغير خط، تباين -->
+    <div class="accessibility-bar" aria-label="{% if language == 'ar' %}خيارات إمكانية الوصول{% else %}Accessibility options{% endif %}">
+        <button type="button" class="accessibility-btn" id="fontLarger" title="{% if language == 'ar' %}تكبير الخط{% else %}Increase font{% endif %}"><i class="fas fa-text-height"></i></button>
+        <button type="button" class="accessibility-btn" id="fontSmaller" title="{% if language == 'ar' %}تصغير الخط{% else %}Decrease font{% endif %}"><i class="fas fa-text-height" style="transform: scaleY(-1);"></i></button>
+        <button type="button" class="accessibility-btn" id="toggleContrast" title="{% if language == 'ar' %}تباين عالٍ{% else %}High contrast{% endif %}"><i class="fas fa-adjust"></i></button>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content" id="mainContent">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ملفات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+    (function() {
+        var fs = 100;
+        var main = document.getElementById('mainContent');
+        var fontLarger = document.getElementById('fontLarger');
+        var fontSmaller = document.getElementById('fontSmaller');
+        var toggleContrast = document.getElementById('toggleContrast');
+        if (fontLarger && main) fontLarger.addEventListener('click', function() { fs = Math.min(130, fs + 5); main.style.fontSize = fs + '%'; });
+        if (fontSmaller && main) fontSmaller.addEventListener('click', function() { fs = Math.max(80, fs - 5); main.style.fontSize = fs + '%'; });
+        if (toggleContrast) toggleContrast.addEventListener('click', function() { document.body.classList.toggle('high-contrast'); });
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-page">
+    <div class="register-container">
+        <div class="register-header">
+            <h1 class="page-title">
+                <i class="fas fa-user-plus"></i>
+                {% if language == 'ar' %}التسجيل في البطولات{% else %}Tournament Registration{% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if language == 'ar' %}
+                اختر نوع المشاركة واملأ البيانات المطلوبة
+                {% else %}
+                Choose participation type and fill in the required data
+                {% endif %}
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('register') }}" class="register-form" id="registrationForm">
+
+            <div class="participant-type-selector">
+                <label class="type-label">
+                    {% if language == 'ar' %}نوع المشاركة:{% else %}Participation Type:{% endif %}
+                </label>
+                <div class="type-options">
+                    <label
+                        class="type-option individual {% if not request.form or request.form.participant_type == 'individual' %}active{% endif %}"
+                        id="individual-selector">
+                        <input type="radio" name="participant_type" value="individual" {% if not request.form or
+                            request.form.participant_type=='individual' %}checked{% endif %}>
+                        <div class="type-card">
+                            <i class="fas fa-user"></i>
+                            <span>{% if language == 'ar' %}فردي{% else %}Individual{% endif %}</span>
+                        </div>
+                    </label>
+                    <label class="type-option team {% if request.form.participant_type == 'team' %}active{% endif %}"
+                        id="team-selector">
+                        <input type="radio" name="participant_type" value="team" {% if
+                            request.form.participant_type=='team' %}checked{% endif %}>
+                        <div class="type-card">
+                            <i class="fas fa-users"></i>
+                            <span>{% if language == 'ar' %}فريق (5 أعضاء){% else %}Team (5 members){% endif %}</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="registration-limits">
+                <div class="limit-item">
+                    <i class="fas fa-user"></i>
+                    <span>{% if language == 'ar' %}الأفراد: {% else %}Individuals: {% endif %}{{ stats.individuals
+                        }}/20</span>
+                    <div class="limit-bar">
+                        <div class="limit-fill progress-fill" data-width="{{ stats.individuals * 5 or 0 }}"></div>
+                    </div>
+                </div>
+                <div class="limit-item">
+                    <i class="fas fa-people-group"></i>
+                    <span>{% if language == 'ar' %}الفرق: {% else %}Teams: {% endif %}{{ stats.teams }}/4</span>
+                    <div class="limit-bar">
+                        <div class="limit-fill progress-fill" data-width="{{ stats.teams * 25 or 0 }}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section individual-fields" {% if request.form.participant_type=='team'
+                %}style="display: none;" {% endif %}>
+                <h3 class="section-title">
+                    <i class="fas fa-user"></i>
+                    {% if language == 'ar' %}بيانات الفرد{% else %}Individual Data{% endif %}
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user-tag"></i>
+                            {% if language == 'ar' %}الاسم الكامل{% else %}Full Name{% endif %}
+                        </label>
+                        <input type="text" name="name" class="form-input"
+                            placeholder="{% if language == 'ar' %}أدخل اسمك الكامل{% else %}Enter your full name{% endif %}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-id-card"></i>
+                            {% if language == 'ar' %}الرقم الجامعي{% else %}University ID{% endif %}
+                        </label>
+                        <input type="text" name="student_id" class="form-input"
+                            placeholder="{% if language == 'ar' %}أدخل رقمك الجامعي{% else %}Enter your university ID{% endif %}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section team-fields" {% if request.form.participant_type !='team' %}style="display: none;"
+                {% endif %}>
+                <h3 class="section-title">
+                    <i class="fas fa-users"></i>
+                    {% if language == 'ar' %}بيانات الفريق (5 أعضاء){% else %}Team Data (5 members){% endif %}
+                </h3>
+
+                <div class="form-group team-name-group">
+                    <label class="form-label">
+                        <i class="fas fa-flag"></i>
+                        {% if language == 'ar' %}اسم الفريق{% else %}Team Name{% endif %}
+                    </label>
+                    <input type="text" name="team_name" class="form-input"
+                        placeholder="{% if language == 'ar' %}أدخل اسم الفريق{% else %}Enter team name{% endif %}">
+                </div>
+
+                <div class="member-card leader">
+                    <div class="member-header">
+                        <span class="member-number">{% if language == 'ar' %}القائد (عضو 1){% else %}Leader (Member 1){%
+                            endif %}</span>
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                {% if language == 'ar' %}الاسم{% else %}Name{% endif %}
+                            </label>
+                            <input type="text" name="member_name_1" class="form-input"
+                                placeholder="{% if language == 'ar' %}اسم القائد{% else %}Leader name{% endif %}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-id-card"></i>
+                                {% if language == 'ar' %}الرقم الجامعي{% else %}University ID{% endif %}
+                            </label>
+                            <input type="text" name="member_id_1" class="form-input"
+                                placeholder="{% if language == 'ar' %}الرقم الجامعي{% else %}University ID{% endif %}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="members-grid">
+                    {% for i in range(2, 6) %}
+                    <div class="member-card">
+                        <div class="member-header">
+                            <span class="member-number">{% if language == 'ar' %}عضو {{ i }}{% else %}Member {{ i }}{%
+                                endif %}</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    {% if language == 'ar' %}الاسم{% else %}Name{% endif %}
+                                </label>
+                                <input type="text" name="member_name_{{ i }}" class="form-input"
+                                    placeholder="{% if language == 'ar' %}اسم العضو{% else %}Member name{% endif %}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-id-card"></i>
+                                    {% if language == 'ar' %}الرقم الجامعي{% else %}University ID{% endif %}
+                                </label>
+                                <input type="text" name="member_id_{{ i }}" class="form-input"
+                                    placeholder="{% if language == 'ar' %}الرقم الجامعي{% else %}University ID{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <div class="terms-section">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="terms" required>
+                        <span class="checkmark"></span>
+                        <span>
+                            {% if language == 'ar' %}
+                            أوافق على <a href="#">شروط المسابقة</a> و<a href="#">السياسات</a>
+                            {% else %}
+                            I agree to <a href="#">competition terms</a> and <a href="#">policies</a>
+                            {% endif %}
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-paper-plane"></i>
+                        {% if language == 'ar' %}إتمام التسجيل{% else %}Complete Registration{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // تبديل نوع المشاركة
+        const typeOptions = document.querySelectorAll('.type-option');
+        const individualFields = document.querySelector('.individual-fields');
+        const teamFields = document.querySelector('.team-fields');
+
+        typeOptions.forEach(option => {
+            option.addEventListener('click', function () {
+                const radioInput = this.querySelector('input');
+                const value = radioInput.value;
+
+                // تحديث الكلاس النشط
+                typeOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                radioInput.checked = true;
+
+                // إظهار/إخفاء الحقول
+                if (value === 'individual') {
+                    if (individualFields) individualFields.style.display = 'block';
+                    if (teamFields) teamFields.style.display = 'none';
+                } else {
+                    if (individualFields) individualFields.style.display = 'none';
+                    if (teamFields) teamFields.style.display = 'block';
+                }
+            });
+        });
+
+        // تهيئة الحالة الأولية
+        const checkedType = document.querySelector('input[name="participant_type"]:checked');
+        if (checkedType) {
+            const activeOption = checkedType.closest('.type-option');
+            if (checkedType.value === 'individual') {
+                individualFields.style.display = 'block';
+                teamFields.style.display = 'none';
+            } else {
+                individualFields.style.display = 'none';
+                teamFields.style.display = 'block';
+            }
+        }
+
+        // تحديث أشرطة التقدم
+        document.querySelectorAll(".progress-fill").forEach(el => {
+            el.style.width = el.getAttribute("data-width") + "%";
+        });
+
+        // التحقق من صحة النموذج
+        const form = document.getElementById("registrationForm");
+        form.addEventListener("submit", function (e) {
+            const type = document.querySelector('input[name="participant_type"]:checked').value;
+
+            if (type === "team") {
+                let allFilled = true;
+                const teamName = document.querySelector('input[name="team_name"]');
+
+                if (!teamName.value) allFilled = false;
+
+                for (let i = 1; i <= 5; i++) {
+                    const name = document.querySelector(`input[name="member_name_${i}"]`);
+                    const id = document.querySelector(`input[name="member_id_${i}"]`);
+                    if (!name.value || !id.value) {
+                        allFilled = false;
+                    }
+                }
+
+                if (!allFilled) {
+                    e.preventDefault();
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "{% if language == 'ar' %}بيانات ناقصة{% else %}Incomplete Data{% endif %}",
+                            text: "{% if language == 'ar' %}يرجى إدخال بيانات جميع أعضاء الفريق{% else %}Please enter data for all team members{% endif %}",
+                            confirmButtonText: "{% if language == 'ar' %}حسناً{% else %}OK{% endif %}"
+                        });
+                    } else {
+                        alert("{% if language == 'ar' %}يرجى إدخال بيانات جميع أعضاء الفريق{% else %}Please enter data for all team members{% endif %}");
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
